@@ -1,0 +1,17 @@
+# General
+.env
+*.log
+
+# Node
+frontend/node_modules/
+frontend/dist/
+
+# Python
+ai-service/.venv/
+ai-service/__pycache__/
+ai-service/.pytest_cache/
+
+# Java
+backend/target/
+backend/.mvn/
+backend/*.iml
