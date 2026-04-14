@@ -1,5 +1,6 @@
 package com.placement.portal.service;
 
+import com.placement.portal.dto.AdminDtos;
 import com.placement.portal.dto.InterviewDtos;
 import com.placement.portal.dto.UserDtos;
 import com.placement.portal.model.Role;
@@ -17,15 +18,18 @@ public class AdminService {
     private final UserRepository userRepository;
     private final InterviewSessionRepository interviewSessionRepository;
     private final InterviewService interviewService;
+    private final PlatformSettingService platformSettingService;
 
     public AdminService(
             UserRepository userRepository,
             InterviewSessionRepository interviewSessionRepository,
-            InterviewService interviewService
+            InterviewService interviewService,
+            PlatformSettingService platformSettingService
     ) {
         this.userRepository = userRepository;
         this.interviewSessionRepository = interviewSessionRepository;
         this.interviewService = interviewService;
+        this.platformSettingService = platformSettingService;
     }
 
     @Transactional(readOnly = true)
@@ -49,6 +53,17 @@ public class AdminService {
         return interviewSessionRepository.findAll().stream()
                 .map(interviewService::toResponse)
                 .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public AdminDtos.EmailVerificationSettingsResponse getEmailVerificationSettings() {
+        return new AdminDtos.EmailVerificationSettingsResponse(platformSettingService.isEmailVerificationEnabled());
+    }
+
+    @Transactional
+    public AdminDtos.EmailVerificationSettingsResponse updateEmailVerificationSettings(AdminDtos.UpdateEmailVerificationRequest request) {
+        boolean enabled = platformSettingService.updateEmailVerificationEnabled(request.enabled());
+        return new AdminDtos.EmailVerificationSettingsResponse(enabled);
     }
 
     private UserDtos.UserResponse toUserResponse(User user) {

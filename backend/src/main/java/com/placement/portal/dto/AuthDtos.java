@@ -9,7 +9,14 @@ public class AuthDtos {
     public record SignupRequest(
             @NotBlank String name,
             @Email @NotBlank String email,
-            @NotBlank @Size(min = 8) String password
+            @NotBlank @Size(min = 8) String password,
+            String role
+    ) {}
+
+    public record SignupResponse(
+            String message,
+            boolean verificationRequired,
+            String verificationCode
     ) {}
 
     public record LoginRequest(

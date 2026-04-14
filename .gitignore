@@ -15,3 +15,6 @@ ai-service/.pytest_cache/
 backend/target/
 backend/.mvn/
 backend/*.iml
+
+# Output / Designs
+stitch/

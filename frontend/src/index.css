@@ -1,36 +1,27 @@
-@import url("https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700&family=Poppins:wght@500;700;800&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap");
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  color: #111216;
-  background-color: #f3f4ef;
+.material-symbols-outlined {
+    font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
 }
 
 body {
-  @apply font-body bg-paper text-ink min-h-screen;
-  background-image: radial-gradient(circle at 5% 10%, rgba(255, 107, 44, 0.18), transparent 40%),
-    radial-gradient(circle at 95% 0%, rgba(43, 167, 255, 0.2), transparent 45%);
+    font-family: 'Inter', sans-serif;
+    @apply text-on-surface bg-surface;
 }
 
-.card {
-  @apply bg-white/80 backdrop-blur rounded-2xl shadow-punch p-6 border border-white;
+/* Custom backgrounds and layers from Stitch */
+.bg-abstract {
+    background: radial-gradient(circle at top left, #ffd9e4 0%, transparent 40%),
+                radial-gradient(circle at bottom right, #7073ff 0%, transparent 40%),
+                radial-gradient(circle at center, #f8f9fa 0%, #ebeef0 100%);
 }
 
-.btn {
-  @apply px-4 py-2 rounded-lg font-semibold transition;
-}
-
-.btn-primary {
-  @apply btn bg-ink text-paper hover:bg-black;
-}
-
-.btn-accent {
-  @apply btn bg-accent text-white hover:brightness-95;
-}
-
-.input {
-  @apply w-full rounded-lg border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-accent;
+.glass-card {
+    background: rgba(255, 255, 255, 0.7);
+    backdrop-filter: blur(32px);
+    -webkit-backdrop-filter: blur(32px);
 }

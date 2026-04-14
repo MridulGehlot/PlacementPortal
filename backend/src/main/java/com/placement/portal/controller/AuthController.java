@@ -16,9 +16,8 @@ public class AuthController {
     }
 
     @PostMapping("/signup")
-    public AuthDtos.MessageResponse signup(@Valid @RequestBody AuthDtos.SignupRequest request) {
-        String verificationLink = authService.signup(request);
-        return new AuthDtos.MessageResponse("Signup successful. Verify email using: " + verificationLink);
+    public AuthDtos.SignupResponse signup(@Valid @RequestBody AuthDtos.SignupRequest request) {
+        return authService.signup(request);
     }
 
     @PostMapping("/login")
@@ -27,8 +26,11 @@ public class AuthController {
     }
 
     @GetMapping("/verify-email")
-    public AuthDtos.MessageResponse verifyEmail(@RequestParam String token) {
-        authService.verifyEmail(token);
+    public AuthDtos.MessageResponse verifyEmail(
+            @RequestParam(required = false) String code,
+            @RequestParam(required = false) String token
+    ) {
+        authService.verifyEmail(code != null ? code : token);
         return new AuthDtos.MessageResponse("Email verified successfully");
     }
 }

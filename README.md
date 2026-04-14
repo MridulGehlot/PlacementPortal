@@ -16,8 +16,9 @@ placement_portal/
 
 ## Features Implemented
 
-- JWT authentication with role-based authorization (`ADMIN`, `USER`)
-- Signup, login, and token-based email verification flow
+- JWT authentication with role-based authorization (`STUDENT`, `TEACHER`, `ADMIN`)
+- Signup, login, and code-based email verification flow
+- Admin-controlled on/off switch for email verification
 - Interview recording upload and analysis integration
 - Admin APIs for user and interview management
 - Interview review UI with timeline feedback events
@@ -26,12 +27,14 @@ placement_portal/
 
 - `POST /auth/signup`
 - `POST /auth/login`
-- `GET /auth/verify-email?token=...`
+- `GET /auth/verify-email?code=...`
 - `POST /interview/upload` (multipart: `video`, optional `audio`)
 - `GET /interview/{id}`
 - `GET /admin/users` (ADMIN only)
 - `DELETE /admin/users/{id}` (ADMIN only)
 - `GET /admin/interviews` (ADMIN only)
+- `GET /admin/settings/email-verification` (ADMIN only)
+- `PUT /admin/settings/email-verification` (ADMIN only)
 
 ## Quick Start
 
@@ -63,5 +66,6 @@ placement_portal/
 ## Notes
 
 - Backend stores uploaded videos under `backend/uploads` and serves them via `/uploads/*`.
-- Signup returns a verification link in the response for local development.
+- Signup returns a verification message and, if email delivery is unavailable, a fallback verification code for local testing.
+- Admin can enable or disable email verification globally from the admin dashboard.
 - AI service uses Whisper and MediaPipe when available and falls back gracefully if unavailable.

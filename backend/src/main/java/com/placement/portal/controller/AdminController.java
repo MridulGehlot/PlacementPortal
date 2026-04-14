@@ -1,6 +1,7 @@
 package com.placement.portal.controller;
 
 import com.placement.portal.dto.InterviewDtos;
+import com.placement.portal.dto.AdminDtos;
 import com.placement.portal.dto.UserDtos;
 import com.placement.portal.service.AdminService;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -34,5 +35,17 @@ public class AdminController {
     @GetMapping("/interviews")
     public List<InterviewDtos.InterviewResponse> interviews() {
         return adminService.getAllInterviews();
+    }
+
+    @GetMapping("/settings/email-verification")
+    public AdminDtos.EmailVerificationSettingsResponse emailVerificationSettings() {
+        return adminService.getEmailVerificationSettings();
+    }
+
+    @PutMapping("/settings/email-verification")
+    public AdminDtos.EmailVerificationSettingsResponse updateEmailVerificationSettings(
+            @RequestBody AdminDtos.UpdateEmailVerificationRequest request
+    ) {
+        return adminService.updateEmailVerificationSettings(request);
     }
 }

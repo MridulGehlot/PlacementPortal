@@ -17,7 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.Map;
-import java.util.UUID;
+import java.security.SecureRandom;
 
 @Service
 public class AuthService {
@@ -27,6 +27,8 @@ public class AuthService {
     private final PasswordEncoder passwordEncoder;
     private final AuthenticationManager authenticationManager;
     private final JwtService jwtService;
+    private final PlatformSettingService platformSettingService;
+    private final EmailService emailService;
 
     @Value("${app.frontend-verify-base-url}")
     private String verifyBaseUrl;
@@ -36,17 +38,21 @@ public class AuthService {
             EmailVerificationTokenRepository tokenRepository,
             PasswordEncoder passwordEncoder,
             AuthenticationManager authenticationManager,
-            JwtService jwtService
+            JwtService jwtService,
+            PlatformSettingService platformSettingService,
+            EmailService emailService
     ) {
         this.userRepository = userRepository;
         this.tokenRepository = tokenRepository;
         this.passwordEncoder = passwordEncoder;
         this.authenticationManager = authenticationManager;
         this.jwtService = jwtService;
+        this.platformSettingService = platformSettingService;
+        this.emailService = emailService;
     }
 
     @Transactional
-    public String signup(AuthDtos.SignupRequest request) {
+    public AuthDtos.SignupResponse signup(AuthDtos.SignupRequest request) {
         if (userRepository.existsByEmail(request.email())) {
             throw new IllegalArgumentException("Email already exists");
         }
@@ -55,18 +61,30 @@ public class AuthService {
         user.setName(request.name());
         user.setEmail(request.email().toLowerCase());
         user.setPassword(passwordEncoder.encode(request.password()));
-        user.setRole(Role.USER);
-        user.setVerified(false);
+        user.setRole(resolveRole(request.role()));
+
+        boolean verificationRequired = platformSettingService.isEmailVerificationEnabled();
+        user.setVerified(!verificationRequired);
         userRepository.save(user);
 
-        String token = UUID.randomUUID().toString();
-        EmailVerificationToken verificationToken = tokenRepository.findByUserId(user.getId()).orElse(new EmailVerificationToken());
-        verificationToken.setToken(token);
-        verificationToken.setUser(user);
-        verificationToken.setExpiresAt(Instant.now().plus(24, ChronoUnit.HOURS));
-        tokenRepository.save(verificationToken);
+        String verificationCode = null;
+        if (verificationRequired) {
+            verificationCode = generateVerificationCode();
+            EmailVerificationToken verificationToken = tokenRepository.findByUserId(user.getId()).orElse(new EmailVerificationToken());
+            verificationToken.setToken(verificationCode);
+            verificationToken.setUser(user);
+            verificationToken.setExpiresAt(Instant.now().plus(24, ChronoUnit.HOURS));
+            tokenRepository.save(verificationToken);
 
-        return verifyBaseUrl + "?token=" + token;
+            boolean emailSent = emailService.sendVerificationCode(user.getEmail(), user.getName(), verificationCode);
+            String message = emailSent
+                    ? "Signup successful. Verification code sent to your email."
+                    : "Signup successful. Email delivery is not configured, use the returned verification code.";
+            return new AuthDtos.SignupResponse(message, true, emailSent ? null : verificationCode);
+        }
+
+        tokenRepository.findByUserId(user.getId()).ifPresent(tokenRepository::delete);
+        return new AuthDtos.SignupResponse("Signup successful. You can login now.", false, null);
     }
 
     public AuthDtos.AuthResponse login(AuthDtos.LoginRequest request) {
@@ -77,7 +95,7 @@ public class AuthService {
         User user = userRepository.findByEmail(request.email().toLowerCase())
                 .orElseThrow(() -> new IllegalArgumentException("Invalid credentials"));
 
-        if (!user.isVerified()) {
+        if (platformSettingService.isEmailVerificationEnabled() && !user.isVerified()) {
             throw new IllegalArgumentException("Email not verified");
         }
 
@@ -86,8 +104,16 @@ public class AuthService {
     }
 
     @Transactional
-    public void verifyEmail(String token) {
-        EmailVerificationToken verificationToken = tokenRepository.findByToken(token)
+    public void verifyEmail(String code) {
+        if (!platformSettingService.isEmailVerificationEnabled()) {
+            return;
+        }
+
+        if (code == null || code.isBlank()) {
+            throw new IllegalArgumentException("Verification code is required");
+        }
+
+        EmailVerificationToken verificationToken = tokenRepository.findByToken(code)
                 .orElseThrow(() -> new IllegalArgumentException("Invalid token"));
 
         if (verificationToken.getExpiresAt().isBefore(Instant.now())) {
@@ -98,5 +124,22 @@ public class AuthService {
         user.setVerified(true);
         userRepository.save(user);
         tokenRepository.delete(verificationToken);
+    }
+
+    private Role resolveRole(String requestedRole) {
+        if (requestedRole == null || requestedRole.isBlank()) {
+            return Role.STUDENT;
+        }
+
+        Role role = Role.valueOf(requestedRole.trim().toUpperCase());
+        if (role == Role.ADMIN) {
+            throw new IllegalArgumentException("Admin accounts cannot sign up");
+        }
+        return role;
+    }
+
+    private String generateVerificationCode() {
+        int code = new SecureRandom().nextInt(900000) + 100000;
+        return String.valueOf(code);
     }
 }
