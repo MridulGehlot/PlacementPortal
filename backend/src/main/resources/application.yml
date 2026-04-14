@@ -20,7 +20,7 @@ spring:
     host: ${SPRING_MAIL_HOST:smtp.gmail.com}
     port: ${SPRING_MAIL_PORT:587}
     username: ${SPRING_MAIL_USERNAME:mridulgenai@gmail.com}
-    password: ${SPRING_MAIL_PASSWORD:pvkl zxyo irfr sfuc}
+    password: ${SPRING_MAIL_PASSWORD:_SECREAT_}
     properties:
       mail:
         smtp:
@@ -33,7 +33,7 @@ server:
 
 app:
   jwt:
-    secret: ${JWT_SECRET:9xKf8sDkLwPq2mN4tV7yBzXcR1QeH6JpUoA3F5G8=}
+    secret: ${JWT_SECRET:_SECREAT_}
     expiration-ms: ${JWT_EXPIRATION_MS:86400000}
   ai-service-url: ${AI_SERVICE_URL:http://localhost:8001}
   frontend-verify-base-url: ${FRONTEND_VERIFY_BASE_URL:http://localhost:5173/verify-email}
